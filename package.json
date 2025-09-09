@@ -1,0 +1,26 @@
+{
+  "name": "import-poc",
+  "version": "1.0.0",
+  "description": "This Proof of Concept (POC) aims to demonstrate the feasibility of running multiple versions of the same frontend framework (React and Angular) simultaneously within a single-page application (SPA). The project will create four micro frontends (MFEs) - two React-based and two Angular-based - to test coexistence and integration capabilities.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build": "yarn workspaces foreach -pt run build",
+  "start-all": "concurrently \"npx http-server shared-components/dist -p 8083 --cors\" \"npx http-server mfe-react-19/dist -p 8084 --cors\" \"npx http-server mfe-react-17/dist -p 8085 --cors\" \"cd host && yarn dev\""
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "private": true,
+  "workspaces": [
+    "host",
+    "mfe-react-19",
+    "mfe-react-17",
+    "mfe-angular-20",
+    "mfe-angular-18",
+    "shared-components"
+  ],
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}

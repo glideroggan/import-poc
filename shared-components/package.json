@@ -1,0 +1,20 @@
+{
+  "name": "shared-components",
+  "version": "1.0.0",
+  "main": "./dist/index.js",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "yarn tsc",
+    "dev": "yarn build && yarn watch",
+    "watch": "yarn tsc --watch",
+    "serve": "npx http-server dist -p 8080",
+    "clean": "rmdir dist"
+  },
+  "devDependencies": {
+    "typescript": "^5.3.2"
+  },
+  "dependencies": {
+    "tslib": "^2.6.2"
+  }
+}

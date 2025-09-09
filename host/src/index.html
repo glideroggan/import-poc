@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFE Host</title>
+    <script type="importmap">
+    {
+      "imports": {
+        "widget-wrapper": "http://localhost:8083/index.js"
+      }
+    }
+    </script>
+</head>
+<body>
+    <h1>Micro Frontend Host</h1>
+    <widget-wrapper manifest-url="./manifests/mfe-react-19.json"></widget-wrapper>
+    <widget-wrapper manifest-url="./manifests/mfe-react-17.json"></widget-wrapper>
+    <widget-wrapper manifest-url="./manifests/mfe-angular-20.json"></widget-wrapper>
+    <widget-wrapper manifest-url="./manifests/mfe-angular-18.json"></widget-wrapper>
+    <script type="module" src="index.js"></script>
+</body>
+</html>

@@ -32,7 +32,7 @@ const App: React.FC = () => {
 
   const openDetails = async (account: any, event: any) => {
     try {
-      const { openSharedModal } = await import('widget-wrapper')
+  const { openSharedModal } = await import('mfe-helpers/modal')
       const anchor = findWidgetWrapper(event.currentTarget as HTMLElement) || document.body
       openSharedModal(anchor, {
         title: `Transactions for ${account.name}`,

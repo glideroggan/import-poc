@@ -1,7 +1,7 @@
 {
   "compileOnSave": false,
   "compilerOptions": {
-    "baseUrl": ".",
+  "baseUrl": ".",
     "outDir": "./dist/out-tsc",
     "forceConsistentCasingInFileNames": true,
     "strict": true,
@@ -17,6 +17,11 @@
     "module": "es2022",
     "target": "es2022",
     "useDefineForClassFields": false,
-    "lib": ["es2022", "dom"]
+    "lib": ["es2022", "dom"],
+    "paths": {
+      "mfe-helpers": ["src/types/mfe-helpers-index.d.ts"],
+      "mfe-helpers/angular": ["src/types/mfe-helpers-angular.d.ts"],
+      "mfe-helpers/modal": ["src/types/mfe-helpers-modal.d.ts"]
+    }
   }
 }

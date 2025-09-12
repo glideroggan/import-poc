@@ -2,13 +2,19 @@
   "name": "shared-components",
   "version": "1.0.0",
   "main": "./dist/index.js",
+  "exports": {
+    ".": "./dist/index.js",
+    "./react": "./dist/entry-react.js",
+    "./angular": "./dist/entry-angular.js",
+    "./modal": "./dist/entry-modal.js"
+  },
   "type": "module",
   "private": true,
   "scripts": {
     "build": "yarn tsc",
     "dev": "yarn build && yarn watch",
     "watch": "yarn tsc --watch",
-    "serve": "npx http-server dist -p 8080",
+  "serve": "npx http-server dist -p 8083 --cors",
     "clean": "rmdir dist"
   },
   "devDependencies": {

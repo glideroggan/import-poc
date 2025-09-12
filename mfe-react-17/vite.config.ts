@@ -11,8 +11,8 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-  // keep widget-wrapper external but bundle react/react-dom for isolation
-  external: ['widget-wrapper']
+  // keep shared helpers external; bundle react/react-dom for isolation
+  external: ['widget-wrapper', 'mfe-helpers', 'mfe-helpers/react', 'mfe-helpers/modal']
     }
   },
   define: {

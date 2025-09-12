@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "main": "index.js",
-  "types": "index.d.ts",
   "description": "Types-only shim for shared helpers until published as npm.",
-  "files": ["index.d.ts"],
+  "files": ["index.d.ts", "react.d.ts", "angular.d.ts", "modal.d.ts"],
   "license": "UNLICENSED"
 }

@@ -21,6 +21,13 @@
             "outputPath": "dist/mfe-angular-18",
             "polyfills": [],
             "tsConfig": "tsconfig.app.json",
+            "externalDependencies": [
+              "widget-wrapper",
+              "mfe-helpers",
+              "mfe-helpers/react",
+              "mfe-helpers/angular",
+              "mfe-helpers/modal"
+            ],
             "assets": [
               {
                 "glob": "**/*",

@@ -1,4 +1,5 @@
 import { createCustomElement } from '@angular/elements';
+import { hoistAngularApp } from 'mfe-helpers/angular';
 import { Component, EnvironmentInjector, Input, signal, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -83,7 +84,7 @@ export class MfeAngular18Component {
 
   async viewDetails(account: Account, ev: Event) {
     try {
-      const mod = await import('widget-wrapper' as any);
+  const mod = await import('mfe-helpers/modal' as any);
       const openSharedModal = (mod as any).openSharedModal || (mod as any).default?.openSharedModal;
       if (!openSharedModal) throw new Error('openSharedModal not found');
       const anchor = this.findWidgetWrapper(ev.target as HTMLElement) || document.body;
@@ -114,8 +115,5 @@ export class MfeAngular18Component {
 }
 
 export function defineMfeAngular18(injector: EnvironmentInjector) {
-  const element = createCustomElement(MfeAngular18Component, { injector });
-  if (!customElements.get('mfe-angular-18')) {
-    customElements.define('mfe-angular-18', element);
-  }
+  hoistAngularApp('mfe-angular-18', { createCustomElement, injector, component: MfeAngular18Component });
 }

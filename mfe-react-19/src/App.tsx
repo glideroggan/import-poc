@@ -38,7 +38,7 @@ function App() {
 
   const openDetails = async (account: any, event: any) => {
     try {
-      const { openSharedModal } = await import('widget-wrapper');
+  const { openSharedModal } = await import('mfe-helpers/modal');
 
       // Find the widget-wrapper by traversing shadow roots from the event target
       const anchor = findWidgetWrapper(event.currentTarget as HTMLElement) || document.body;

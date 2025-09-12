@@ -12,3 +12,9 @@ export function hoistReactApp(
 ): void;
 
 export function openSharedModal(anchor: HTMLElement, opts: { title?: string; amount?: string; description?: string }): HTMLElement;
+
+// Angular helper type (import via 'mfe-helpers' or dedicated subpath later)
+export function hoistAngularApp(
+  tag: string,
+  deps: { createCustomElement: (component: any, options: { injector: any }) => any; injector: any; component: any }
+): void;

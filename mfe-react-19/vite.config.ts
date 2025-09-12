@@ -16,8 +16,8 @@ export default defineConfig({
         globals: {
         }
       },
-      // leave importmap alias 'widget-wrapper' external so runtime importmap resolves it
-      external: ['widget-wrapper']
+  // leave importmap aliases external so the host importmap resolves them at runtime
+  external: ['widget-wrapper', 'mfe-helpers', 'mfe-helpers/react', 'mfe-helpers/modal']
     }
   },
   define: {

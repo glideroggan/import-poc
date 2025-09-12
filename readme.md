@@ -3,6 +3,19 @@
 ## Overview
 This Proof of Concept (POC) aims to demonstrate the feasibility of running multiple versions of the same frontend framework (React and Angular) simultaneously within a single-page application (SPA). The project will create four micro frontends (MFEs) - two React-based and two Angular-based - to test coexistence and integration capabilities.
 
+## Current status (checklist)
+- [x] Native web-components host with importmaps and manifest-driven loader (`widget-wrapper`)
+- [x] Shared modal exposed and used by all MFEs (`openSharedModal`)
+- [x] Four MFEs implemented and coexisting (React 19, React 17, Angular 20, Angular 18)
+- [x] Sidebar for destructive switching with clean teardown and re-init
+- [x] React hoisting helper (`hoistReactApp`) adopted by React 19 and 17 MFEs
+- [x] Angular hoisting helper (`hoistAngularApp`) adopted by Angular 20 and 18 MFEs
+- [x] Neutral import alias `mfe-helpers` for shared helpers; types provided via workspace package
+- [x] README docs for React and Angular hoisting and troubleshooting
+- [x] Packaging plan (exports map and subpaths) documented
+- [x] Subpath importmap entries (e.g., `mfe-helpers/react`, `mfe-helpers/modal`, `mfe-helpers/angular`) wired in host
+- [ ] CI smoke tests and demo deployment (planned)
+
 ## Objectives
 - Validate that different versions of React can coexist on the same page without conflicts.
 - Validate that different versions of Angular can coexist on the same page without conflicts.
@@ -92,19 +105,20 @@ Current milestone: Milestone 5 — Integration and Testing
   - New neutral import alias `mfe-helpers` added (kept `widget-wrapper` for BC).
   - React 17 and 19 MFEs updated to use the helper; React 17 pins `react-dom@17` explicitly.
 
-### Milestone 6: Angular Hoisting Helper 🔄 IN PROGRESS
+### Milestone 6: Angular Hoisting Helper ✅ COMPLETED
 - Goal: Provide an Angular equivalent to React hoisting while avoiding bare `@angular/*` imports in non-Angular pages.
 - Deliverables:
-  - A separate subpath export (e.g., `mfe-helpers/angular`) that exposes `hoistAngularApp`.
-  - The helper defines an Angular custom element (via `@angular/elements`) within the MFE’s bundle/runtime, mounting to Shadow DOM.
-  - Update Angular 20 and 18 MFEs to use the helper; maintain zoneless configs and Shadow DOM.
+  - [x] A generic `hoistAngularApp` helper that consumes Angular APIs from the MFE (no bare imports in core).
+  - [x] The helper defines an Angular custom element (via `@angular/elements`) within the MFE’s bundle/runtime, mounting to Shadow DOM.
+  - [x] Angular 20 and 18 MFEs updated to use the helper; zoneless configs and Shadow DOM preserved.
+  - [x] Separate subpath export (e.g., `mfe-helpers/angular`) to isolate Angular helpers at import level.
 - Tasks:
-  - Create `hoistAngularApp` as a separate entry to keep `@angular/*` out of the main shared bundle.
-  - Update host importmap to add the angular subpath.
-  - Migrate both Angular MFEs to the helper and validate destructive switching + shared modal.
+  - [x] Create `hoistAngularApp` without importing Angular in shared code.
+  - [x] Migrate both Angular MFEs to the helper and validate destructive switching + shared modal.
+  - [x] Update host importmap to add the angular subpath.
 - Acceptance criteria:
-  - Both Angular MFEs load via manifest + element with no bare module errors.
-  - Modal works and teardown is clean under repeated switches.
+  - [x] Both Angular MFEs load via manifest + element with no bare module errors.
+  - [x] Modal works and teardown is clean under repeated switches.
 
 ### Milestone 7: Packaging and Documentation ⏭️ PLANNED
 - Publish shared-components as an npm package for MFE teams:
@@ -114,6 +128,20 @@ Current milestone: Milestone 5 — Integration and Testing
 - CI smoke tests and demo deployment.
 - Expand documentation, add CI smoke-tests, and prep demo deployment
 - Deliverable (target): documented, demoable POC
+
+### Milestone 8: Hardening and DX polish ⏭️ PLANNED
+- Reduce boilerplate required in MFEs:
+  - Eliminate the need for per-MFE `declare module` shims by publishing a single helpers package with proper types and subpath exports (`@your-org/mfe-helpers`, e.g., `@your-org/mfe-helpers/react`, `@your-org/mfe-helpers/angular`, `@your-org/mfe-helpers/modal`).
+  - Provide an optional tiny build plugin (Vite/Angular builder) that auto-adds externals and type resolution so MFE authors don’t manage it.
+- Package consolidation and code-splitting:
+  - Collapse `shared-components` and `mfe-helpers` into one package with subpath exports and clearly split entry points so Angular MFEs don’t download React helper code and vice versa.
+  - Ensure host importmap points subpaths to minimal entry files (`entry-react.js`, `entry-angular.js`, `entry-modal.js`) so only what’s used is fetched.
+- Host/runtime hygiene:
+  - Keep `widget-wrapper` stable and light; move optional adapters behind subpaths.
+  - Add a tiny feature flag to disable host-driven bootstrap paths to reduce accidental extra network fetches.
+- Documentation updates:
+  - “No-boilerplate MFE” guide showing a new project with zero custom declarations—imports resolve directly via package types and importmap.
+  - Troubleshooting note on Angular externals: use `externalDependencies` in `angular.json` so `mfe-helpers/*` stays external and resolved by the host importmap at runtime.
 
 ## Assumptions
 - Frameworks chosen will have stable versions available
@@ -134,7 +162,6 @@ Current milestone: Milestone 5 — Integration and Testing
 
 Browsers currently apply importmaps at the document level. If we want per-MFE scoping of imports later, possible approaches include:
 
-- Using iframes to host each MFE (each iframe can have its own importmap and fully isolated runtime).
 - Generating blob/iframe bootstraps per MFE that include an importmap (advanced and requires careful CORS/CSP handling).
 - Hybrid approach: keep frameworks bundled per MFE and only use importmaps for host-shared components.
 
@@ -222,11 +249,54 @@ The host will append `<mfe-react-XX>` inside the wrapper’s shadow DOM. Your MF
 
 ### Angular MFEs (plan)
 
-Today: Angular MFEs use `@angular/elements` in their own bundle to define a custom element (keeps versions isolated).
+Today: Angular MFEs use `@angular/elements` in their own bundle to define a custom element (keeps versions isolated). We now provide a generic helper similar to React: `hoistAngularApp`.
 
-Planned: Provide a `hoistAngularApp` helper as a separate entry (e.g., `import { hoistAngularApp } from 'widget-wrapper/angular'`) to avoid pulling `@angular/elements` into the main shared bundle. It will:
-- Define a custom element with Shadow DOM using the MFE’s own Angular runtime/injector.
-- Keep the import separate to prevent bare `@angular/*` specifiers from loading in the browser unless needed by an Angular MFE.
+Angular hoist usage (Angular 18/20):
+
+// src/main.ts
+import { createApplication } from '@angular/platform-browser'
+import { EnvironmentInjector } from '@angular/core'
+import { appConfig } from './app/app.config'
+import { defineMfeAngularXX } from './mfe-element'
+
+createApplication(appConfig)
+  .then((appRef) => defineMfeAngularXX(appRef.injector as EnvironmentInjector))
+  .catch(console.error)
+
+// src/mfe-element.ts
+import { createCustomElement } from '@angular/elements'
+import { EnvironmentInjector, Component, ViewEncapsulation } from '@angular/core'
+import { CommonModule } from '@angular/common'
+import { hoistAngularApp } from 'mfe-helpers'
+
+@Component({
+  selector: 'mfe-angular-xx',
+  standalone: true,
+  imports: [CommonModule],
+  encapsulation: ViewEncapsulation.ShadowDom,
+  template: `...`
+})
+export class MfeAngularXXComponent {}
+
+export function defineMfeAngularXX(injector: EnvironmentInjector) {
+  hoistAngularApp('mfe-angular-xx', { createCustomElement, injector, component: MfeAngularXXComponent })
+}
+
+Guidelines:
+- Keep Angular runtime fully within each MFE (isolation across versions).
+- Use Shadow DOM (ViewEncapsulation.ShadowDom) for styling isolation.
+- For Angular 18 zoneless builds, keep polyfills/zone config aligned to avoid NG0908 conflicts.
+- Build ESM without output hashing for predictable manifest URLs; serve the browser dist folder.
+- Host importmap should not import `@angular/*` in its main shared bundle. We avoid this by having the MFE pass `createCustomElement` and `injector` into `hoistAngularApp`.
+
+Troubleshooting:
+- Bare import errors (`@angular/elements`): ensure you import Angular packages only inside the MFE bundle, not in the shared helper module consumed by non-Angular pages.
+- Zone conflicts (NG0908): avoid loading multiple zone polyfills; prefer zoneless configs and keep Angular versions’ expectations isolated per MFE.
+
+Why not auto-setup entirely in the adapter?
+- The shared bundle can’t import `@angular/elements` (bare specifier) in the main export or it will load in all pages, including non-Angular MFEs.
+- Passing Angular APIs (createCustomElement, injector, component) from the MFE keeps versioning and DI strictly in the MFE runtime.
+- A future improvement is a build-time plugin to auto-generate this wrapper per MFE (similar to React), requiring no boilerplate in source.
 
 ### Packaging plan (npm)
 

@@ -1,4 +1,5 @@
 import { createCustomElement } from '@angular/elements';
+import { hoistAngularApp } from 'mfe-helpers/angular';
 import { ApplicationRef, Component, EnvironmentInjector, Input, signal, ViewEncapsulation } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
@@ -68,6 +69,7 @@ type Account = { id: number; name: string; balance: number; type: 'checking'|'sa
     .total-amount { color:#2c3e50; font-size:28px; font-weight:700 }
   `]
 })
+
 export class MfeAngular20Component {
   accounts = signal<Account[]>([
     { id: 1, name: 'Checking Account', balance: 2500.5, type: 'checking', txCount: 4, lastActivity: '2 days ago' },
@@ -83,7 +85,7 @@ export class MfeAngular20Component {
 
   async viewDetails(account: Account, ev: Event) {
     try {
-      const mod = await import('widget-wrapper' as any);
+  const mod = await import('mfe-helpers/modal' as any);
   const openSharedModal = (mod as any).openSharedModal || (mod as any).default?.openSharedModal;
       if (!openSharedModal) {
         throw new Error('openSharedModal not found');
@@ -116,8 +118,5 @@ export class MfeAngular20Component {
 }
 
 export function defineMfeAngular20(injector: EnvironmentInjector) {
-  const element = createCustomElement(MfeAngular20Component, { injector });
-  if (!customElements.get('mfe-angular-20')) {
-    customElements.define('mfe-angular-20', element);
-  }
+  hoistAngularApp('mfe-angular-20', { createCustomElement, injector, component: MfeAngular20Component });
 }

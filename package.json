@@ -6,7 +6,7 @@
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "build": "yarn workspaces foreach -pt run build",
-  "start-all": "concurrently \"npx http-server shared-components/dist -p 8083 --cors\" \"npx http-server mfe-react-19/dist -p 8084 --cors\" \"npx http-server mfe-react-17/dist -p 8085 --cors\" \"cd host && yarn dev\""
+  "start-all": "yarn workspace shared-components build && concurrently \"npx http-server shared-components/dist -p 8083 --cors\" \"npx http-server mfe-react-19/dist -p 8084 --cors\" \"npx http-server mfe-react-17/dist -p 8085 --cors\" \"npx http-server mfe-angular-20/dist/mfe-angular-20/browser -p 8086 --cors\" \"cd host && yarn dev\""
   },
   "keywords": [],
   "author": "",

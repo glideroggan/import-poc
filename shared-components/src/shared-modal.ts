@@ -84,7 +84,8 @@ export function openSharedModal(anchor: HTMLElement, opts: { title?: string; amo
   if (opts.title) modal.setAttribute('title', opts.title);
   if (opts.amount) modal.setAttribute('amount', opts.amount);
   if (opts.description) modal.setAttribute('description', opts.description);
-  // append to anchor (wrapper) to keep it within that subtree
-  anchor.appendChild(modal);
+  // Append to the wrapper's shadow root if available so it renders above its MFE content
+  const target = (anchor as any).shadowRoot instanceof ShadowRoot ? (anchor as any).shadowRoot : anchor;
+  target.appendChild(modal);
   return modal;
 }

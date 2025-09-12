@@ -35,8 +35,41 @@ export class WidgetWrapper extends HTMLElement {
       const response = await fetch(this.manifestUrl);
       const manifest: Manifest = await response.json();
 
-      // Load the MFE script
-      await this.loadScript(manifest.entry);
+      // First try host-driven bootstrap via dynamic import and adapters
+      let definedByHost = false;
+      try {
+        const mod: any = await import(/* webpackIgnore: true */ manifest.entry);
+        // Pattern A: module exposes a register function that receives adapters
+        if (mod && typeof mod.registerMfe === 'function') {
+          const { defineReactMfe } = await import('./adapters-react.js');
+          const { defineAngularMfe } = await import('./adapters-angular.js');
+          await mod.registerMfe({ defineReactMfe, defineAngularMfe });
+          definedByHost = true;
+        } else if (mod && mod.default && typeof mod.default === 'object') {
+          // Pattern B: descriptor object { framework, tag?, createRender?, styles? }
+          const desc = mod.default as any;
+          if (desc.framework === 'react' && typeof desc.createRender === 'function') {
+            const { defineReactMfe } = await import('./adapters-react.js');
+            const tag = desc.tag || manifest.element;
+            defineReactMfe(tag, desc.createRender(), { styles: desc.styles });
+            definedByHost = true;
+          } else if (desc.framework === 'angular' && typeof desc.defineWith === 'function') {
+            // Optional: allow an Angular descriptor to define itself via provided injector
+            const { defineAngularMfe } = await import('./adapters-angular.js');
+            // desc.defineWith should internally call defineAngularMfe with the proper injector/component
+            await desc.defineWith({ defineAngularMfe });
+            definedByHost = true;
+          }
+        }
+      } catch (e) {
+        // Dynamic import may fail due to CORS or module shape; fall back to legacy script approach
+        console.warn('Dynamic import failed or incompatible MFE descriptor, falling back to script load for', manifest.element, e);
+      }
+
+      if (!definedByHost) {
+        // Legacy: load by adding a <script type="module"> tag which is expected to self-define the custom element
+        await this.loadScript(manifest.entry);
+      }
 
       // Create and append the MFE element to shadow DOM
       this.mfeElement = document.createElement(manifest.element);

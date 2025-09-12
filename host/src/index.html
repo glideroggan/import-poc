@@ -7,17 +7,33 @@
     <script type="importmap">
     {
       "imports": {
-        "widget-wrapper": "http://localhost:8083/index.js"
+        "widget-wrapper": "http://localhost:8083/index.js",
+        "mfe-helpers": "http://localhost:8083/index.js",
+        "mfe-adapters-react": "http://localhost:8083/index.js",
+        "mfe-adapters-angular": "http://localhost:8083/index.js"
       }
     }
     </script>
 </head>
 <body>
-    <h1>Micro Frontend Host</h1>
-    <widget-wrapper manifest-url="./manifests/mfe-react-19.json"></widget-wrapper>
-    <widget-wrapper manifest-url="./manifests/mfe-react-17.json"></widget-wrapper>
-    <widget-wrapper manifest-url="./manifests/mfe-angular-20.json"></widget-wrapper>
-    <widget-wrapper manifest-url="./manifests/mfe-angular-18.json"></widget-wrapper>
+    <style>
+      body { margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; color:#2c3e50 }
+      #app { display:grid; grid-template-columns: 240px 1fr; min-height:100vh }
+      aside { background:#f5f7fb; border-right:1px solid #e9ecef; padding:16px }
+      aside h2 { margin:0 0 12px 0; font-size:16px; color:#6c757d; letter-spacing: .5px; text-transform: uppercase }
+      nav[role="navigation"] { display:flex; flex-direction:column; gap:8px }
+      .menu-btn { text-align:left; padding:10px 12px; border-radius:8px; border:1px solid transparent; background:#fff; cursor:pointer; font-size:14px }
+      .menu-btn:hover { background:#f0f3f8 }
+      .menu-btn[aria-current="true"] { background:#e7f1ff; border-color:#b6daff }
+      main { padding:16px; display:grid; gap:16px; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); align-content:start }
+    </style>
+    <div id="app">
+      <aside>
+        <h2>Widgets</h2>
+        <nav id="mfe-menu" role="navigation" aria-label="MFE Switcher"></nav>
+      </aside>
+      <main id="mfe-content"></main>
+    </div>
     <script type="module" src="index.js"></script>
 </body>
 </html>

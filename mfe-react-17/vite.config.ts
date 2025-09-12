@@ -11,8 +11,8 @@ export default defineConfig({
       formats: ['es']
     },
     rollupOptions: {
-      // keep widget-wrapper external but bundle react/react-dom for isolation
-      external: ['widget-wrapper']
+  // keep widget-wrapper external but bundle react/react-dom for isolation
+  external: ['widget-wrapper']
     }
   },
   define: {

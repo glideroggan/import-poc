@@ -60,13 +60,58 @@ Current milestone: Milestone 5 — Integration and Testing
 - Angular 18 MFE implemented mirroring Angular 20 (bundled runtime, ESM output without hashing), zoneless change detection, Shadow DOM, dynamic import of shared-components for the modal. Served from `dist/mfe-angular-18/browser` (port 8087).
 - Both Angular MFEs coexist alongside React 17 and 19 without conflicts.
 
-### Milestone 5: Integration and Testing 🔄 IN PROGRESS
+### Milestone 5: Integration and Testing ✅ COMPLETED
 - Coexistence validated for React 17 + 19 + Angular 20 + Angular 18 on the same page.
 - Shared modal usage and Shadow DOM scoping verified across all MFEs; importmap consumption stable.
-- Next: expand test surface (cross-browser, basic CI smoke checks) and document operational guidance.
-- Deliverable (target): integrated, tested POC with lightweight CI and documentation.
+- Host-side MFE switcher (left sidebar) — destructive switching:
+  - Goal: Push coexistence limits by fully cleaning up MFE DOM on switch and re-initializing when selected again. Still SPA—no page reloads.
+  - Approach: On selection, remove non-selected `widget-wrapper` elements from the DOM (and close any open shared modal). When an MFE is selected again, recreate a fresh `widget-wrapper` with the same `manifest-url`, letting it re-fetch the manifest and instantiate a new component.
+  - Notes:
+    - ESM modules remain cached by the browser; this is acceptable—component instances are fresh even if module code is cached.
+    - Custom elements are defined once; re-creation uses the existing definition to create new instances.
+    - Ensure proper teardown: React MFEs should unmount in `disconnectedCallback`; Angular Elements tear down when removed.
+        - We want minimal changes to the MFEs themselves; the host should handle create/destroy cleanly. If needed, we can add plugins during buildtime to help MFEs implement proper cleanup hooks and bootstrap logic.
+  - Tasks:
+    - Add a sidebar with entries: All, React 19, React 17, Angular 20, Angular 18 (ARIA role="navigation", keyboard friendly).
+    - Maintain a host registry mapping menu keys to manifest URLs and element names.
+    - Implement switching logic:
+      - "All": ensure all four wrappers exist (create if missing).
+      - Specific MFE: remove all other wrappers; ensure selected wrapper exists (create if missing).
+      - Always close the shared modal on switch.
+    - React-specific: verify `disconnectedCallback` unmounts the React root to avoid leaks.
+    - Optional: sync selected key in URL hash (e.g., `#angular-20`) and initialize from it on load.
+  - Acceptance criteria:
+    - Default view shows all four MFEs.
+    - Selecting a specific MFE removes others from the DOM; selecting "All" recreates them.
+    - No full page reload; each switch yields a fresh instance of the selected MFE; shared modal still works.
+    - No console errors or memory leaks after 10 repeated switches among MFEs.
 
-### Milestone 6: Documentation and Deployment ⏭️ PLANNED
+- React hoisting helper introduced:
+  - Added a host-owned generic `hoistReactApp` helper in shared-components.
+  - MFEs stay plain and call the helper with their own React/ReactDOM; no exports or host-specific code.
+  - New neutral import alias `mfe-helpers` added (kept `widget-wrapper` for BC).
+  - React 17 and 19 MFEs updated to use the helper; React 17 pins `react-dom@17` explicitly.
+
+### Milestone 6: Angular Hoisting Helper 🔄 IN PROGRESS
+- Goal: Provide an Angular equivalent to React hoisting while avoiding bare `@angular/*` imports in non-Angular pages.
+- Deliverables:
+  - A separate subpath export (e.g., `mfe-helpers/angular`) that exposes `hoistAngularApp`.
+  - The helper defines an Angular custom element (via `@angular/elements`) within the MFE’s bundle/runtime, mounting to Shadow DOM.
+  - Update Angular 20 and 18 MFEs to use the helper; maintain zoneless configs and Shadow DOM.
+- Tasks:
+  - Create `hoistAngularApp` as a separate entry to keep `@angular/*` out of the main shared bundle.
+  - Update host importmap to add the angular subpath.
+  - Migrate both Angular MFEs to the helper and validate destructive switching + shared modal.
+- Acceptance criteria:
+  - Both Angular MFEs load via manifest + element with no bare module errors.
+  - Modal works and teardown is clean under repeated switches.
+
+### Milestone 7: Packaging and Documentation ⏭️ PLANNED
+- Publish shared-components as an npm package for MFE teams:
+  - Package name TBD (e.g., `@your-org/mfe-helpers`).
+  - Exports map: core under `.` or `/react`, Angular helper under `/angular`.
+  - README snippets for React 17/18/19 and Angular 18/20 usage, plus troubleshooting.
+- CI smoke tests and demo deployment.
 - Expand documentation, add CI smoke-tests, and prep demo deployment
 - Deliverable (target): documented, demoable POC
 
@@ -97,6 +142,10 @@ This will be investigated in a later milestone.
 
 ## What's next
 
+- Feature: host MFE switcher (left menu, destructive switching)
+  - Implement the sidebar and a small registry of MFEs (key → manifest, element).
+  - Implement create/destroy logic for `widget-wrapper`s per selection and close modal on switch.
+  - Add basic hash sync (optional) and minimal a11y.
 - Cleanups:
   - Remove dev placeholders no longer needed (Angular 18 stub in `host/src/mfes`).
 - Testing and reliability:
@@ -106,5 +155,92 @@ This will be investigated in a later milestone.
 - Docs:
   - Document troubleshooting for zoneless Angular and importmaps.
   - Summarize ports and manifests for quick reference.
+
+## Developer guide: Hoisting MFEs via shared-components
+
+This POC provides a host-owned, generic way for MFEs to self-wrap into a Custom Element without exporting any functions or importing host-specific code. MFEs stay “plain” and use a small helper exposed via the importmap.
+
+### Importmap dependency
+
+The host exposes shared-components as `widget-wrapper` in its importmap. MFEs can import helpers from it at build/runtime:
+
+import { hoistReactApp, openSharedModal } from 'widget-wrapper'
+
+Notes:
+- Keep `widget-wrapper` external in your bundler (Vite) so the browser importmap resolves it at runtime.
+- Each MFE bundles its own framework runtime (React/ReactDOM or Angular). That’s how multiple versions coexist safely.
+
+### React MFEs: one-liner hoist
+
+React 18/19 (using react-dom/client):
+
+// src/main.tsx
+import React from 'react'
+import App from './App'
+import * as ReactDOMClient from 'react-dom/client'
+import { hoistReactApp } from 'widget-wrapper'
+
+const cssUrl = new URL('mfe-react-XX.css', import.meta.url).href
+hoistReactApp('mfe-react-XX', { React, App, ReactDOMClient }, { cssUrls: cssUrl })
+
+React 17 (using react-dom):
+
+// src/main.tsx
+import React from 'react'
+import App from './App'
+import { render, unmountComponentAtNode } from 'react-dom'
+import { hoistReactApp } from 'widget-wrapper'
+
+const cssUrl = new URL('mfe-react-17.css', import.meta.url).href
+hoistReactApp('mfe-react-17', { React, App, ReactDOM: { render, unmountComponentAtNode } as any }, { cssUrls: cssUrl })
+
+Guidelines:
+- Ensure your MFE `package.json` depends on the exact React/ReactDOM versions you need (e.g., react-dom@17 for React 17 MFEs). Don’t rely on workspace root versions.
+- In `vite.config.ts`, mark `external: ['widget-wrapper']` so the helper is loaded from the host importmap at runtime.
+- The `cssUrls` option injects link tags into the element’s shadowRoot to scope styles.
+
+### Opening the shared modal from MFEs
+
+MFEs can dynamically import and use the shared modal exposed by shared-components:
+
+const { openSharedModal } = await import('widget-wrapper')
+openSharedModal(widgetWrapperElement, { title: 'Details', amount: '$100', description: '...' })
+
+To anchor correctly from inside shadow DOM, traverse up to the nearest `<widget-wrapper>` host before calling `openSharedModal`.
+
+### Manifest contract (unchanged)
+
+Each MFE provides a manifest consumed by the host’s `<widget-wrapper>`:
+
+{
+  "entry": "http://localhost:8084/mfe-react-XX.js",
+  "element": "mfe-react-XX",
+  "version": "XX"
+}
+
+The host will append `<mfe-react-XX>` inside the wrapper’s shadow DOM. Your MFE defines that element at module evaluation time via `hoistReactApp`.
+
+### Angular MFEs (plan)
+
+Today: Angular MFEs use `@angular/elements` in their own bundle to define a custom element (keeps versions isolated).
+
+Planned: Provide a `hoistAngularApp` helper as a separate entry (e.g., `import { hoistAngularApp } from 'widget-wrapper/angular'`) to avoid pulling `@angular/elements` into the main shared bundle. It will:
+- Define a custom element with Shadow DOM using the MFE’s own Angular runtime/injector.
+- Keep the import separate to prevent bare `@angular/*` specifiers from loading in the browser unless needed by an Angular MFE.
+
+### Packaging plan (npm)
+
+We’ll publish shared-components as an npm package to simplify adoption by MFE teams:
+- Package name: `@your-org/mfe-shared` (TBD)
+- ESM exports map:
+  - `.` → core (`WidgetWrapper`, `openSharedModal`, React helpers)
+  - `./react` → React-specific helpers (e.g., `hoistReactApp`) as a dedicated subpath
+  - `./angular` → Angular-specific helpers (future: `hoistAngularApp`) as a dedicated subpath
+- Guidance: MFEs import from subpaths (e.g., `@your-org/mfe-shared/react`) to keep bundle boundaries clean and avoid accidental framework pulls.
+
+### Troubleshooting
+
+- “No compatible ReactDOM found” in console: Ensure you pass either `ReactDOMClient` (v18+) or `ReactDOM` with `{ render, unmountComponentAtNode }` (v17), and that the correct react-dom version is listed in your MFE’s `dependencies`.
+- Bare module resolution errors (`@angular/elements`): Keep Angular helpers out of the main export. Use a separate subpath or keep Angular element creation in the Angular MFE bundle until the `angular` subpath is available.
 
 

@@ -1,0 +1,11 @@
+{
+  "name": "mfe-helpers",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "types": "index.d.ts",
+  "description": "Types-only shim for shared helpers until published as npm.",
+  "files": ["index.d.ts"],
+  "license": "UNLICENSED"
+}

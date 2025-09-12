@@ -18,7 +18,8 @@
     "mfe-react-17",
     "mfe-angular-20",
     "mfe-angular-18",
-    "shared-components"
+  "shared-components",
+  "mfe-helpers"
   ],
   "devDependencies": {
     "concurrently": "^9.2.1"

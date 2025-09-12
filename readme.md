@@ -35,7 +35,7 @@ This Proof of Concept (POC) aims to demonstrate the feasibility of running multi
 
 ## Milestones
 
-Current milestone: Milestone 4 — Angular MFE Development
+Current milestone: Milestone 5 — Integration and Testing
 
 ### Milestone 1: Project Setup and Planning ✅ COMPLETED
 - Defined versions: React 19 & 17, Angular 20 & 18
@@ -55,16 +55,16 @@ Current milestone: Milestone 4 — Angular MFE Development
 - Both MFEs bundle their own React/ReactDOM and mount into open Shadow DOM
 - Deliverable: two functional React MFEs running side-by-side without conflicts
 
-### Milestone 4: Angular MFE Development 🚧 IN PROGRESS
-- Current: placeholders wired to avoid 404s and validate host integration
-- Next: implement Angular 20 and Angular 18 MFEs following the React pattern (bundle runtime, ESM output, Shadow DOM mount)
-- Deliverable (target): two Angular MFEs with the same account overview UI
+### Milestone 4: Angular MFE Development ✅ COMPLETED
+- Angular 20 MFE implemented as a custom element via @angular/elements (standalone, zoneless), mounted in Shadow DOM, served from `dist/mfe-angular-20/browser` (port 8086). Manifest points to `/main.js`. Clicking "View Details" opens the shared modal using `import('widget-wrapper')` and `openSharedModal`, appending to the wrapper's `shadowRoot` for reliable overlay.
+- Angular 18 MFE implemented mirroring Angular 20 (bundled runtime, ESM output without hashing), zoneless change detection, Shadow DOM, dynamic import of shared-components for the modal. Served from `dist/mfe-angular-18/browser` (port 8087).
+- Both Angular MFEs coexist alongside React 17 and 19 without conflicts.
 
-### Milestone 5: Integration and Testing 🔄 PARTIAL
-- React coexistence validated (17 + 19 on same page)
-- Manifest loading, shared modal usage, and Shadow DOM scoping verified
-- Remaining: add Angular MFEs to the matrix and expand cross-browser tests
-- Deliverable (target): integrated POC with React + Angular MFEs coexisting
+### Milestone 5: Integration and Testing 🔄 IN PROGRESS
+- Coexistence validated for React 17 + 19 + Angular 20 + Angular 18 on the same page.
+- Shared modal usage and Shadow DOM scoping verified across all MFEs; importmap consumption stable.
+- Next: expand test surface (cross-browser, basic CI smoke checks) and document operational guidance.
+- Deliverable (target): integrated, tested POC with lightweight CI and documentation.
 
 ### Milestone 6: Documentation and Deployment ⏭️ PLANNED
 - Expand documentation, add CI smoke-tests, and prep demo deployment
@@ -94,5 +94,17 @@ Browsers currently apply importmaps at the document level. If we want per-MFE sc
 - Hybrid approach: keep frameworks bundled per MFE and only use importmaps for host-shared components.
 
 This will be investigated in a later milestone.
+
+## What's next
+
+- Cleanups:
+  - Remove dev placeholders no longer needed (Angular 18 stub in `host/src/mfes`).
+- Testing and reliability:
+  - Add a minimal CI smoke script to fetch host and verify all manifest entries resolve (200) and main modules load.
+  - Cross-browser manual checks (Chrome, Edge, Firefox) focusing on Shadow DOM styling and modal overlay.
+  - Optional: add a simple E2E click test to open the shared modal from each MFE.
+- Docs:
+  - Document troubleshooting for zoneless Angular and importmaps.
+  - Summarize ports and manifests for quick reference.
 
 

@@ -1,5 +1,5 @@
 {
-  "entry": "./mfes/mfe-angular-18.js",
+  "entry": "http://127.0.0.1:8087/main.js",
   "element": "mfe-angular-18",
   "version": "18"
 }

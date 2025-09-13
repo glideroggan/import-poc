@@ -28,6 +28,42 @@ The helpers live in `shared-components/` and are ready to be published as an npm
 
 See `shared-components/README.md` for install/usage and publish steps.
 
+### Quick start in another app (CDN, no install)
+
+Try the helpers directly from a CDN via importmaps:
+
+```html
+<script type="importmap">
+{
+  "imports": {
+    "mfe-helpers": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3",
+    "mfe-helpers/react": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/react",
+    "mfe-helpers/angular": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/angular",
+    "mfe-helpers/modal": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/modal"
+  }
+}
+</script>
+<!-- Optional latency hints -->
+<link rel="preconnect" href="https://esm.sh" crossorigin="anonymous" />
+<link rel="modulepreload" href="https://esm.sh/@glideroggan/mfe-helpers@1.0.3" />
+```
+
+Then in your widget:
+
+```ts
+import { hoistReactApp } from 'mfe-helpers/react'
+// ... mount as shown in shared-components/README.md
+```
+
+For npm install consumers:
+
+```sh
+npm i @glideroggan/mfe-helpers
+```
+```ts
+import { hoistAngularApp } from '@glideroggan/mfe-helpers/angular'
+```
+
 ## Importmap wiring
 
 In the host, importmap entries point subpaths to the helpers’ dist files so MFEs download only what they use (React pages won’t fetch Angular helpers and vice versa).
@@ -36,6 +72,7 @@ In the host, importmap entries point subpaths to the helpers’ dist files so MF
 
 - Each MFE bundles its own framework runtime (React/ReactDOM or Angular) to allow multiple versions to coexist.
 - The shared modal is strictly lazy and loaded via `import('mfe-helpers/modal')` only when used.
+- For best Lighthouse results, default the host to a single MFE (we do `react-19`) and preload the helpers entry so preconnect isn’t flagged as unused.
 
 ---
 
@@ -78,11 +115,14 @@ For the original, long-form PRD and milestone notes, see the project history in 
   - Optional: generate the `hoistAngularApp` wrapper from a small config
 
 3) Additional polish (what more?)
-- CI smoke checks: verify importmap endpoints (200) and that `.d.ts` exist for all entries
 - Better problem matchers in tasks for Angular/Vite to surface errors in Problems panel
-- Versioning + CHANGELOG: adopt Changesets or standard-version, follow SemVer
 - CSP/importmap notes: document headers needed if serving importmaps/CDN in production
 - Sample consumer outside the monorepo to prove package onboarding (React and Angular)
 - Prepublish check task: build, type-check, and npm pack dry-run
+
+### Try the “real thing” next
+- Consume `@glideroggan/mfe-helpers@1.0.3` from an existing React/Angular app.
+- Keep using subpaths so only the necessary adapter is fetched.
+- If you prefer unpkg/jsDelivr, map importpaths directly to `dist/entry-*.js`.
 
 

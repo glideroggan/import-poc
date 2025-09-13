@@ -6,7 +6,7 @@ console.log('Host application loaded');
 // Prevent tree shaking of WidgetWrapper
 console.log('WidgetWrapper loaded:', WidgetWrapper);
 
-type MfeKey = 'all' | 'react-19' | 'react-17' | 'angular-20' | 'angular-18';
+type MfeKey = 'all' | 'react-19' | 'react-17' | 'angular-20' | 'angular-18' | 'vanilla';
 type MfeDef = { key: Exclude<MfeKey, 'all'>; label: string; manifest: string };
 
 const menuDefs: MfeDef[] = [
@@ -14,6 +14,7 @@ const menuDefs: MfeDef[] = [
     { key: 'react-17', label: 'React 17', manifest: './manifests/mfe-react-17.json' },
     { key: 'angular-20', label: 'Angular 20', manifest: './manifests/mfe-angular-20.json' },
     { key: 'angular-18', label: 'Angular 18', manifest: './manifests/mfe-angular-18.json' },
+    { key: 'vanilla', label: 'Vanilla', manifest: './manifests/mfe-vanilla.json' },
 ];
 
 const menuOrder: MfeKey[] = ['all', ...menuDefs.map(d => d.key)];

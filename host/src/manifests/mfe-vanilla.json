@@ -1,0 +1,5 @@
+{
+  "entry": "http://127.0.0.1:8088/mfe-vanilla.js",
+  "element": "mfe-vanilla",
+  "version": "1.0.0"
+}

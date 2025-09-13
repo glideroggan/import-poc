@@ -63,6 +63,14 @@
       "problemMatcher": ["$tsc"],
       "options": { "cwd": "${workspaceFolder}/mfe-angular-18" }
     },
+    {
+      "label": "Build: mfe-vanilla",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/mfe-vanilla" }
+    },
 
     // Dev only runners (optional if using Start All)
     {

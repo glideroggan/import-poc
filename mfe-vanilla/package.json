@@ -1,0 +1,14 @@
+{
+  "name": "mfe-vanilla",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./dist/mfe-vanilla.js",
+  "scripts": {
+    "build": "node ./build.mjs",
+    "clean": "node -e \"try{require('fs').rmSync('dist',{recursive:true,force:true})}catch(e){}\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.21.5"
+  }
+}

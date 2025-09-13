@@ -9,6 +9,15 @@ This repo demonstrates four MFEs (React 19, React 17, Angular 20, Angular 18) co
   - `mfe-helpers/angular` → `hoistAngularApp`
   - `mfe-helpers/modal` → `openSharedModal` (lazy-only)
 - Four MFEs proving cross-version React and Angular coexistence
+- Plus a framework-less Vanilla MFE showcasing zero-dep custom element
+
+Ports when running Start All:
+- shared-components: 8083
+- React 19: 8084
+- React 17: 8085
+- Angular 20: 8086
+- Angular 18: 8087
+- Vanilla: 8088
 
 ## Run locally
 

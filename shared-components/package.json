@@ -1,23 +1,57 @@
 {
-  "name": "shared-components",
-  "version": "1.0.0",
-  "main": "./dist/index.js",
-  "exports": {
-    ".": "./dist/index.js",
-    "./react": "./dist/entry-react.js",
-    "./angular": "./dist/entry-angular.js",
-    "./modal": "./dist/entry-modal.js"
-  },
+  "name": "@glideroggan/mfe-helpers",
+  "version": "1.0.2",
   "type": "module",
-  "private": true,
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./react": {
+      "types": "./dist/entry-react.d.ts",
+      "default": "./dist/entry-react.js"
+    },
+    "./angular": {
+      "types": "./dist/entry-angular.d.ts",
+      "default": "./dist/entry-angular.js"
+    },
+    "./modal": {
+      "types": "./dist/entry-modal.d.ts",
+      "default": "./dist/entry-modal.js"
+    }
+  },
+  "files": [
+  "dist/*.js",
+  "dist/*.d.ts",
+  "dist/**/*.js",
+  "dist/**/*.d.ts",
+  "README.md",
+  "LICENSE"
+  ],
   "scripts": {
-    "build": "yarn tsc",
-    "dev": "yarn build && yarn watch",
-    "watch": "yarn tsc --watch",
-  "serve": "npx http-server dist -p 8083 --cors",
+  "build": "yarn types && node build.mjs",
+  "build:dev": "yarn types && node build.mjs --sourcemap",
+    "types": "tsc -p tsconfig.json",
+    "dev": "yarn types && node build.mjs --watch",
+    "watch": "tsc --watch",
+    "serve": "npx http-server dist -p 8083 --cors",
     "clean": "rmdir dist"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/glideroggan/import-poc.git"
+  },
+  "homepage": "https://github.com/glideroggan/import-poc",
+  "bugs": {
+    "url": "https://github.com/glideroggan/import-poc/issues"
+  },
+  "license": "MIT",
+  "publishConfig": { "access": "public" },
   "devDependencies": {
+    "esbuild": "^0.21.5",
     "typescript": "^5.3.2"
   },
   "dependencies": {

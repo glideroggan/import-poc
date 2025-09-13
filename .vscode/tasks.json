@@ -1,0 +1,136 @@
+{
+  // VS Code Tasks for Import POC — use Terminal > Run Task to build/run consistently
+  "$schema": "vscode://schemas/tasks",
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Build: All (workspaces)",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+    {
+      "label": "Dev: Start All (host + http-servers)",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["start-all"],
+      "isBackground": true,
+      "problemMatcher": [] ,
+      "options": { "cwd": "${workspaceFolder}" }
+    },
+
+    // Individual builds (when iterating on a single package)
+    {
+      "label": "Build: shared-components",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Build: mfe-react-19",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/mfe-react-19" }
+    },
+    {
+      "label": "Build: mfe-react-17",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/mfe-react-17" }
+    },
+    {
+      "label": "Build: mfe-angular-20",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/mfe-angular-20" }
+    },
+    {
+      "label": "Build: mfe-angular-18",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["build"],
+      "problemMatcher": ["$tsc"],
+      "options": { "cwd": "${workspaceFolder}/mfe-angular-18" }
+    },
+
+    // Dev only runners (optional if using Start All)
+    {
+      "label": "Dev: Host only",
+      "type": "shell",
+      "command": "yarn",
+      "args": ["dev"],
+      "isBackground": true,
+      "options": { "cwd": "${workspaceFolder}/host" }
+    },
+    {
+      "label": "Serve: shared-components (8083)",
+      "type": "shell",
+      "command": "npx",
+      "args": ["http-server", "dist", "-p", "8083", "--cors", "-c-1"],
+      "isBackground": true,
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    }
+    ,
+    // Release helpers
+    {
+      "label": "Pack: shared-components (npm pack)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["pack"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Pack: shared-components (dry-run)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["pack", "--dry-run"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Publish: shared-components (npm)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["publish"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Release: Prepublish (build + dry-run)",
+      "dependsOn": [
+        "Build: shared-components",
+        "Pack: shared-components (dry-run)"
+      ]
+    },
+    {
+      "label": "Version: shared-components (patch)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["version", "patch"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Version: shared-components (minor)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["version", "minor"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    },
+    {
+      "label": "Version: shared-components (major)",
+      "type": "shell",
+      "command": "npm",
+      "args": ["version", "major"],
+      "options": { "cwd": "${workspaceFolder}/shared-components" }
+    }
+  ]
+}

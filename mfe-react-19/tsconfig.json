@@ -13,6 +13,11 @@
     "isolatedModules": true,
     "noEmit": true,
     "jsx": "react-jsx",
+    "paths": {
+      "mfe-helpers": ["../shared-components/dist/index.d.ts"],
+      "mfe-helpers/react": ["../shared-components/dist/entry-react.d.ts"],
+      "mfe-helpers/modal": ["../shared-components/dist/entry-modal.d.ts"]
+    },
 
     /* Linting */
     "strict": true,
@@ -21,5 +26,6 @@
     "noFallthroughCasesInSwitch": true
   },
   "include": ["src"],
+  
   "references": [{ "path": "./tsconfig.node.json" }]
 }

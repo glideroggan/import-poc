@@ -17,3 +17,9 @@
 - Test coexistence thoroughly in each milestone.
 
 - When adding new MFEs, update the root `package.json` `start-all` script to start their http-server entries so the importmap manifests can be resolved during development.
+
+## Tooling
+- Always use VS Code Tasks (Terminal > Run Task) for builds and dev:
+	- "Build: All (workspaces)" to compile everything.
+	- "Dev: Start All (host + http-servers)" to run the demo locally.
+- Avoid ad-hoc terminal commands; if a new package is added, add a task in `.vscode/tasks.json` and update `start-all`.

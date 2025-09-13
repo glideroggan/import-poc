@@ -16,7 +16,9 @@
     "module": "preserve",
     "baseUrl": ".",
     "paths": {
-      "mfe-helpers": ["src/types/mfe-helpers-index.d.ts"]
+      "mfe-helpers": ["../shared-components/dist/index.d.ts"],
+      "mfe-helpers/angular": ["../shared-components/dist/entry-angular.d.ts"],
+      "mfe-helpers/modal": ["../shared-components/dist/entry-modal.d.ts"]
     }
   },
   "angularCompilerOptions": {

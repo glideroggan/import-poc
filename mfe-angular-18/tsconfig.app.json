@@ -3,13 +3,7 @@
   "compilerOptions": {
     "types": []
   },
-  "files": [
-  "src/main.ts",
-  "../mfe-helpers/index.d.ts",
-  "../mfe-helpers/angular.d.ts",
-  "../mfe-helpers/modal.d.ts"
-  ],
   "include": [
-    "src/**/*.d.ts"
+    "src/**/*.ts"
   ]
 }

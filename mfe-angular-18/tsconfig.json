@@ -19,9 +19,9 @@
     "useDefineForClassFields": false,
     "lib": ["es2022", "dom"],
     "paths": {
-      "mfe-helpers": ["src/types/mfe-helpers-index.d.ts"],
-      "mfe-helpers/angular": ["src/types/mfe-helpers-angular.d.ts"],
-      "mfe-helpers/modal": ["src/types/mfe-helpers-modal.d.ts"]
+      "mfe-helpers": ["../shared-components/dist/index.d.ts"],
+      "mfe-helpers/angular": ["../shared-components/dist/entry-angular.d.ts"],
+      "mfe-helpers/modal": ["../shared-components/dist/entry-modal.d.ts"]
     }
   }
 }

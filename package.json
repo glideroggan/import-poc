@@ -5,8 +5,8 @@
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
-    "build": "yarn workspaces foreach -pt run build",
-  "start-all": "yarn workspace shared-components build && concurrently \"npx http-server shared-components/dist -p 8083 --cors -c-1\" \"npx http-server mfe-react-19/dist -p 8084 --cors -c-1\" \"npx http-server mfe-react-17/dist -p 8085 --cors -c-1\" \"npx http-server mfe-angular-20/dist/mfe-angular-20/browser -p 8086 --cors -c-1\" \"npx http-server mfe-angular-18/dist/mfe-angular-18/browser -p 8087 --cors -c-1\" \"cd host && yarn dev\""
+  "build": "yarn workspace @glideroggan/mfe-helpers build && yarn workspace mfe-react-19 build && yarn workspace mfe-react-17 build && yarn workspace mfe-angular-20 build && yarn workspace mfe-angular-18 build",
+  "start-all": "yarn workspace @glideroggan/mfe-helpers build && concurrently \"npx http-server shared-components/dist -p 8083 --cors -c-1\" \"npx http-server mfe-react-19/dist -p 8084 --cors -c-1\" \"npx http-server mfe-react-17/dist -p 8085 --cors -c-1\" \"npx http-server mfe-angular-20/dist/mfe-angular-20/browser -p 8086 --cors -c-1\" \"npx http-server mfe-angular-18/dist/mfe-angular-18/browser -p 8087 --cors -c-1\" \"cd host && yarn dev\""
   },
   "keywords": [],
   "author": "",
@@ -18,8 +18,7 @@
     "mfe-react-17",
     "mfe-angular-20",
     "mfe-angular-18",
-  "shared-components",
-  "mfe-helpers"
+  "shared-components"
   ],
   "devDependencies": {
     "concurrently": "^9.2.1"

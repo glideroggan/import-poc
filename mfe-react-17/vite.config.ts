@@ -10,10 +10,17 @@ export default defineConfig({
       fileName: 'mfe-react-17',
       formats: ['es']
     },
+    minify: 'esbuild',
+    sourcemap: false,
     rollupOptions: {
-  // keep shared helpers external; bundle react/react-dom for isolation
-  external: ['widget-wrapper', 'mfe-helpers', 'mfe-helpers/react', 'mfe-helpers/modal']
+      treeshake: true,
+      // keep shared helpers external; bundle react/react-dom for isolation
+      external: ['widget-wrapper', 'mfe-helpers', 'mfe-helpers/react', 'mfe-helpers/modal']
     }
+  },
+  esbuild: {
+    drop: ['console', 'debugger'],
+    legalComments: 'none'
   },
   define: {
     'process.env.NODE_ENV': '"production"'

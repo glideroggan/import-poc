@@ -64,7 +64,8 @@ function setSelection(content: HTMLElement, key: MfeKey) {
 function getInitialSelection(): MfeKey {
     const h = (location.hash || '').replace('#', '');
     if (menuOrder.includes(h as MfeKey)) return h as MfeKey;
-    return 'all';
+    // Default to a single MFE to minimize unused JS at startup; users can switch to "All" manually.
+    return 'react-19';
 }
 
 function setHash(key: MfeKey) {

@@ -4,14 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MFE Host</title>
+  <!-- Resource hints to speed up first requests to the CDN -->
+  <link rel="preconnect" href="https://esm.sh" crossorigin="anonymous">
+  <link rel="dns-prefetch" href="//esm.sh">
+  <!-- Preload the helpers root and the react subpath used by the default route -->
+  <link rel="modulepreload" href="https://esm.sh/@glideroggan/mfe-helpers@1.0.3">
+  <link rel="modulepreload" href="https://esm.sh/@glideroggan/mfe-helpers@1.0.3/react">
     <script type="importmap">
     {
       "imports": {
-        "widget-wrapper": "http://localhost:8083/index.js",
-  "mfe-helpers": "http://localhost:8083/index.js",
-  "mfe-helpers/react": "http://localhost:8083/entry-react.js",
-  "mfe-helpers/angular": "http://localhost:8083/entry-angular.js",
-  "mfe-helpers/modal": "http://localhost:8083/entry-modal.js",
+  "widget-wrapper": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3",
+  "mfe-helpers": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3",
+  "mfe-helpers/react": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/react",
+  "mfe-helpers/angular": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/angular",
+  "mfe-helpers/modal": "https://esm.sh/@glideroggan/mfe-helpers@1.0.3/modal",
         "mfe-adapters-react": "http://localhost:8083/index.js",
         "mfe-adapters-angular": "http://localhost:8083/index.js"
       }

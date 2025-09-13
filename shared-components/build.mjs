@@ -19,6 +19,7 @@ if (!existsSync(outdir)) {
   mkdirSync(outdir, { recursive: true })
 }
 
+const isWatch = process.argv.includes('--watch')
 const common = {
   bundle: true,
   format: 'esm',
@@ -27,7 +28,11 @@ const common = {
   sourcemap: process.argv.includes('--sourcemap') || process.argv.includes('--watch'),
   outdir,
   treeShaking: true,
-  external: [],
+  splitting: true,
+  minify: !isWatch && !process.argv.includes('--no-minify'),
+  external: [
+    '@angular/elements'
+  ],
   logLevel: 'info'
 }
 
@@ -36,7 +41,7 @@ const ctx = await esbuild.context({
   ...common
 })
 
-const watch = process.argv.includes('--watch')
+const watch = isWatch
 if (watch) {
   await ctx.watch()
   console.log('[shared-components] esbuild watching...')
